@@ -13,6 +13,7 @@ COPY --from=python312 /usr/local/include/python3.12 /usr/local/include/python3.1
 COPY --from=python312 /usr/local/lib/libpython3.12.so.1.0 /usr/local/lib/libpython3.12.so.1.0
 COPY --from=python312 /usr/local/lib/libpython3.so /usr/local/lib/libpython3.so
 COPY --from=python312 /usr/local/lib/python3.12 /usr/local/lib/python3.12
+COPY --from=python312 /usr/lib/*/libssl.so.1.1 /usr/lib/*/libcrypto.so.1.1 /usr/lib/*/libffi.so.7* /usr/local/lib/
 ENV PATH="/usr/local/bin:${PATH}" \
     LD_LIBRARY_PATH="/usr/local/lib:${LD_LIBRARY_PATH}" \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
@@ -20,7 +21,8 @@ ENV PATH="/usr/local/bin:${PATH}" \
 
 # Upgrade pip to match the version pinned in requirements-build.in
 COPY requirements-build.txt /tmp/requirements-build.txt
-RUN python3 -m pip install --no-cache-dir --require-hashes -r /tmp/requirements-build.txt
+RUN python3 -c "import ctypes, hashlib, ssl" \
+    && python3 -m pip install --no-cache-dir --require-hashes -r /tmp/requirements-build.txt
 
 # Copy your repo into the OSS-Fuzz $SRC area
 COPY . $SRC/canary
