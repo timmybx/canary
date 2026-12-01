@@ -1,6 +1,6 @@
 FROM python:3.12-slim-bullseye@sha256:411fa4dcfdce7e7a3057c45662beba9dcd4fa36b2e50a2bfcd6c9333e59bf0db AS python312
 
-FROM gcr.io/oss-fuzz-base/base-builder-python@sha256:555fd42d9373f7ca4b3dcc1f2f7c7e38b77c614ebe34a127967e08d83d7f6fae
+FROM gcr.io/oss-fuzz-base/base-builder-python@sha256:febf673cdf02b4bce82d4fcc62e3fefcb3a8699e120f89ed65337a7c47782daa
 
 # ClusterFuzzLite's Python base image still ships Python 3.11, but this repo
 # locks deps for Python 3.12 and requires shap>=0.52.0. Overlay the same
@@ -13,6 +13,7 @@ COPY --from=python312 /usr/local/include/python3.12 /usr/local/include/python3.1
 COPY --from=python312 /usr/local/lib/libpython3.12.so.1.0 /usr/local/lib/libpython3.12.so.1.0
 COPY --from=python312 /usr/local/lib/libpython3.so /usr/local/lib/libpython3.so
 COPY --from=python312 /usr/local/lib/python3.12 /usr/local/lib/python3.12
+COPY --from=python312 /usr/lib/*/libssl.so.1.1 /usr/lib/*/libcrypto.so.1.1 /usr/lib/*/libffi.so.7* /usr/local/lib/
 ENV PATH="/usr/local/bin:${PATH}" \
     LD_LIBRARY_PATH="/usr/local/lib:${LD_LIBRARY_PATH}" \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
@@ -20,7 +21,8 @@ ENV PATH="/usr/local/bin:${PATH}" \
 
 # Upgrade pip to match the version pinned in requirements-build.in
 COPY requirements-build.txt /tmp/requirements-build.txt
-RUN python3 -m pip install --no-cache-dir --require-hashes -r /tmp/requirements-build.txt
+RUN python3 -c "import ctypes, hashlib, ssl" \
+    && python3 -m pip install --no-cache-dir --require-hashes -r /tmp/requirements-build.txt
 
 # Copy your repo into the OSS-Fuzz $SRC area
 COPY . $SRC/canary
