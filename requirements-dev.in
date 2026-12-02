@@ -10,5 +10,5 @@ pip-tools>=7.7.0
 pyright>=1.1.414
 pre-commit>=4.7.0
 atheris>=3.1.0
-mutmut==3.9.0
+mutmut==3.10.0
 matplotlib>=3.11.2
