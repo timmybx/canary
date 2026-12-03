@@ -7,6 +7,16 @@ This project follows a lightweight adaptation of “Keep a Changelog”.
 
 ## [Unreleased]
 
+## [0.1.22] - 2026-12-02
+
+### Added
+- **Tests for the live GitHub commit date lookup.** `tests/test_webapp_services.py` gains five tests for the web console's `_fetch_live_commit_date` helper (#441): author date formatting, fallback to the committer date, a retry with the bare repository name after a failed lookup, a `None` result for unusable payloads, and rejection of an unsafe plugin id before any network call. All of them stub `urlopen`, so no live GitHub request is made.
+
+### Changed
+- **Runtime dependency declarations and lockfiles updated.** Direct dependency floors moved to: `boto3` 1.43.126→1.44.18 (#419, #421, #423, #425, #428, #432, #433, #434, #439, #442, #444, #447, #452, #454, #455, #458, #460, #463, #467, #470), `cryptography` 50.0.2→51.0.0 (#468), `numpy` 2.5.4→2.5.5 (#429), and `pandas` 3.1.1→3.1.2 (#462). Notable transitive runtime updates include `botocore` 1.43.126→1.44.18, `certifi` 2026.10.23→2026.11.20, `google-api-core` 2.43.2→2.44.0, `google-auth` 2.62.1→2.63.1, `grpcio`/`grpcio-status` 1.85.1→1.86.0, `narwhals` 2.28.0→2.30.0, `opentelemetry-api` 1.45.2→1.45.3, `packaging` 26.3→26.4, and `soupsieve` 4.0.1→4.1.4. Lockfiles were regenerated in #418, #424, #430, #436, #446, #461, #466.
+- **Development and build dependencies updated.** Dev/build tooling updates include `ruff` 0.17.4→0.17.6 (#426, #437), `ruff-pre-commit` 0.17.4→0.17.6 (#427, #438), the `typos` pre-commit hook 1.52.0→1.53.0 (#420, #422, #464), `pip-tools` 7.6.2→7.7.0 (#431), `mutmut` 3.8.1→3.10.0 (#457, #469), and `pyinstaller-hooks-contrib` 2026.9→2026.10. Notable transitive dev updates include `cachecontrol` 0.14.4→0.15.0, `coverage` 7.17.2→7.18.0, `cyclonedx-python-lib` 11.12.0→11.14.0, `filelock` 4.2.9→4.3.2, `fonttools` 4.68.0→4.69.1, `markdown-it-py` 4.2.0→4.3.0, `platformdirs` 4.14.5→4.14.9, `python-discovery` 1.9.4→1.9.9, `pyyaml` 6.0.3→6.0.4, and `virtualenv` 21.15.5→21.15.14.
+- **Pinned CI actions and container images updated.** `ossf/scorecard-action` advanced to v2.6.0 (#435), `docker/scout-action` to v1.30.0 (#443), `github/codeql-action` moved to v4.39.5 (#440, #453), and `zizmor-action` moved to v0.9.2 (#445, #449). The pinned `python:3.12-slim` digest was refreshed three times (#450, #451, #456), landing on the latest reviewed digest in both Docker stages, and the ClusterFuzzLite `base-builder-python` digest was refreshed three times (#448, #459, #465).
+
 ## [0.1.21] - 2026-11-08
 
 ### Added

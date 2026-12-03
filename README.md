@@ -62,7 +62,7 @@ The project includes a Docker-based CLI, a publicly deployed web console, collec
 
 - Modeling is frozen at **v0.1.16**: no feature, threshold or hyperparameter of the reported
   configurations has changed since. v0.1.17 recorded the pre-registered out-of-time runs against
-  that frozen code; v0.1.18, v0.1.19, v0.1.20 and v0.1.21 carry the web console reorganization,
+  that frozen code; v0.1.18 through v0.1.22 carry the web console reorganization,
   figures, sensitivity tooling, uncertainty and calibration reporting, documentation updates,
   dependency bumps and a runtime-image refactor. The recorded results are the ones reported in
   the praxis and archived on Zenodo.
