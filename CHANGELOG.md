@@ -7,6 +7,9 @@ This project follows a lightweight adaptation of “Keep a Changelog”.
 
 ## [Unreleased]
 
+### Added
+- **Web console: holdout outcomes page.** The "advisory outcomes" count on the Results and Explore tabs now links to a new page (`/?tab=outcomes`) that lists every positive plugin month of the recorded out-of-time holdout, with the plugin's rank that month and the Jenkins advisory and SECURITY issues behind its label, each linked to jenkins.io. The page states what the count measures: the 127 outcomes are positive plugin months from 51 plugins named in 7 Jenkins security advisories (63 SECURITY issues), because a plugin is scored in each month of a fold and one advisory can make several rows positive. Rows can be ordered by fold and month, by rank or by plugin, and the ranks of the other recorded configurations are one click away. Display only: the page reads the recorded fold predictions and the local advisory files, and no model, label or recorded number changes. New `honest_viz.positive_rows`, `webapp._load_holdout_outcomes` and `ui._render_outcomes_tab`, with tests in `tests/test_honest_viz.py`.
+
 ## [0.1.22] - 2026-12-02
 
 ### Added

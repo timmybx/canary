@@ -3397,7 +3397,8 @@ def _render_honest_oot_card(runs: list[dict[str, Any]]) -> str:
         "<p style='color:var(--muted);font-size:.92rem;margin:.1rem 0 .6rem'>Configurations frozen "
         "before any post-boundary data was collected, each run once on months no modelling "
         f"decision ever saw ({_escape(summary.get('fold_count'))} folds, {_escape(n_rows)} test rows, "
-        f"{_escape(n_pos)} advisory outcomes). The first recorded run is the result; the "
+        f"<a href='/?tab=outcomes' style='color:var(--accent)'>{_escape(n_pos)} advisory "
+        "outcomes</a>). The first recorded run is the result; the "
         "development-era pooled ROC-AUC of the same configuration is shown for comparison.</p>"
         "<table style='width:100%;border-collapse:collapse;font-size:.92rem'>"
         "<thead><tr>"
@@ -4773,6 +4774,17 @@ def _render_explore_metrics_card(view: dict[str, Any]) -> str:
     roc = summary.get("roc_auc") or {}
     n_rows = f"{summary.get('total_test_rows') or 0:,}"
     n_pos = f"{summary.get('total_test_positives') or 0:,}"
+    outcomes = f"{_escape(n_pos)} advisory outcomes"
+    if (
+        run.get("window_kind") == "out_of_time"
+        and run.get("embargo")
+        and not run.get("sensitivity")
+    ):
+        # The recorded holdout's outcomes are listed row by row on their own page.
+        outcomes = (
+            f"<a href='/?tab=outcomes&amp;oot_run={_escape(run.get('run_name'))}' "
+            f"style='color:var(--accent)'>{outcomes}</a>"
+        )
     return (
         '<section class="card">'
         '<div class="card__header"><div>'
@@ -4781,7 +4793,7 @@ def _render_explore_metrics_card(view: dict[str, Any]) -> str:
         f"<span style='color:var(--muted);font-weight:normal'>({_honest_model_html(run.get('model_name'))})</span></h2>"
         f'<p class="kicker"><code>{_escape(run.get("run_name"))}</code> · '
         f"{_escape(summary.get('fold_count'))} folds, {_escape(n_rows)} test rows, "
-        f"{_escape(n_pos)} advisory outcomes; pooled metrics combine every fold's predictions.</p>"
+        f"{outcomes}; pooled metrics combine every fold's predictions.</p>"
         "</div></div>"
         "<div class='metrics-row'>"
         f"<div class='metric'><span class='metric__label'>{_tip('Pooled ROC-AUC')}</span>"
@@ -5198,6 +5210,202 @@ def _render_honest_case_study(
         + "".join(panels)
         + f"<p style='font-size:.78rem;color:var(--muted);margin-top:.8rem'>{_escape(source_note)}"
         "</p></section>"
+    )
+
+
+_OUTCOME_SORT_LABELS = (("fold", "fold and month"), ("rank", "rank"), ("plugin", "plugin"))
+
+
+def _render_outcomes_tab(view: dict[str, Any] | None) -> str:
+    """
+    The holdout's advisory outcomes, row by row: every positive plugin month
+    of a recorded out-of-time run with the advisory behind its label and the
+    plugin's rank that month. Reached from the "advisory outcomes" count on
+    the Results and Explore tabs; display only, read from the recorded fold
+    predictions and the local advisory files.
+    """
+    back = (
+        "<p style='margin:0 0 .6rem;font-size:.9rem'>"
+        "<a href='/?tab=honest' style='color:var(--accent)'>&larr; Back to Results</a></p>"
+    )
+    if not view:
+        return (
+            back + '<section class="card">'
+            '<div class="card__header"><div>'
+            '<p class="eyebrow">Out-of-time outcomes</p>'
+            "<h2>No out-of-time run found</h2>"
+            "</div></div>"
+            "<p class='muted' style='padding:.6rem 0'>The advisory outcomes are read from a "
+            "recorded out-of-time run under "
+            "<code>data/processed/results/rolling_backtest/</code>.</p></section>"
+        )
+    run = view.get("run") or {}
+    run_name = str(run.get("run_name") or "")
+    n_rows = int(view.get("n_rows") or 0)
+    if not n_rows:
+        return (
+            back + '<section class="card">'
+            '<div class="card__header"><div>'
+            '<p class="eyebrow">Out-of-time outcomes</p>'
+            "<h2>No fold predictions found</h2>"
+            "</div></div>"
+            "<p class='muted' style='padding:.6rem 0'>The run directory "
+            f"<code>{_escape(run_name)}</code> has no positive rows in "
+            "<code>fold_*/test_predictions.csv</code>.</p></section>"
+        )
+    sort = str(view.get("sort") or "fold")
+
+    def _href(run_key: str, sort_key: str) -> str:
+        return f"/?tab=outcomes&amp;oot_run={_escape(run_key)}&amp;sort={_escape(sort_key)}"
+
+    def _metric(label: str, value: Any) -> str:
+        return (
+            f"<div class='metric'><span class='metric__label'>{_escape(label)}</span>"
+            f"<span class='metric__value'>{_fmt_int(value)}</span></div>"
+        )
+
+    def _advisory_cell(row: dict[str, Any]) -> str:
+        if not row["advisories"]:
+            return "<span style='color:var(--muted)'>label only, no advisory record found</span>"
+        parts = []
+        for adv in row["advisories"]:
+            date = _escape(adv["published_date"] or adv["advisory_id"])
+            link = (
+                f'<a href="{_escape(adv["url"])}" target="_blank" rel="noopener noreferrer" '
+                f'style="color:var(--accent)">{date}</a>'
+                if adv["url"]
+                else date
+            )
+            issues = ", ".join(
+                f'<a href="{_escape(i["url"])}" target="_blank" rel="noopener noreferrer" '
+                f'style="color:var(--accent)">{_escape(i["id"])}</a>'
+                if i["url"]
+                else _escape(i["id"])
+                for i in adv["issues"]
+            )
+            parts.append(f"{link}: {issues}" if issues else link)
+        return "<br>".join(parts)
+
+    def _severity_cell(row: dict[str, Any]) -> str:
+        scored = [a for a in row["advisories"] if a.get("max_cvss") is not None]
+        if not scored:
+            return "<span style='color:var(--muted)'>—</span>"
+        worst = max(scored, key=lambda a: a["max_cvss"])
+        return f"{_escape(worst['max_severity'])} ({worst['max_cvss']:.1f})"
+
+    def _row(row: dict[str, Any]) -> str:
+        plugin = _escape(row["plugin_id"])
+        share = 100.0 * row["rank"] / row["n"] if row["n"] else 0.0
+        return (
+            "<tr>"
+            f"<td style='padding:.4rem .6rem;font-size:.82rem;color:var(--muted);white-space:nowrap'>"
+            f"{_escape(row['fold'])}</td>"
+            f"<td style='padding:.4rem .6rem'><a href='/?tab=score&amp;plugin={plugin}' "
+            f"style='color:var(--accent);text-decoration:none'><code>{plugin}</code></a></td>"
+            f"<td style='padding:.4rem .6rem;font-size:.82rem;white-space:nowrap'>"
+            f"{_escape(row['month'])}</td>"
+            f"<td style='padding:.4rem .6rem;text-align:right;white-space:nowrap'>"
+            f"<strong>{_fmt_int(row['rank'])}</strong> of {_fmt_int(row['n'])} "
+            f"<span style='color:var(--muted);font-size:.82rem'>(top {max(share, 0.1):.1f}%)</span></td>"
+            f"<td style='padding:.4rem .6rem;font-size:.85rem'>{_advisory_cell(row)}</td>"
+            f"<td style='padding:.4rem .6rem;font-size:.85rem;white-space:nowrap'>{_severity_cell(row)}</td>"
+            "</tr>"
+        )
+
+    thead = (
+        "<thead><tr>"
+        + "".join(
+            f"<th style='text-align:{align};padding:.4rem .6rem;color:var(--muted);font-size:.8rem;"
+            f"font-weight:600;white-space:nowrap'>{head}</th>"
+            for head, align in [
+                ("Fold", "left"),
+                ("Plugin", "left"),
+                ("Scored month", "left"),
+                ("Rank that month", "right"),
+                ("Advisory and SECURITY issues", "left"),
+                ("Highest severity", "left"),
+            ]
+        )
+        + "</tr></thead>"
+    )
+    fold_notes = " ".join(
+        f"Fold {_escape(f['fold'])} (scored {_escape(f['fold'])} and {_escape(f['test_end_month'])}): "
+        f"{_fmt_int(f['n_rows'])} rows from {_fmt_int(f['n_plugins'])} plugins."
+        for f in view.get("folds") or []
+    )
+    n_expected = int(view.get("n_expected") or 0)
+    mismatch = (
+        "<p style='color:var(--warn, #e6a01e);font-size:.9rem'>The run summary records "
+        f"{_fmt_int(n_expected)} positives and {_fmt_int(n_rows)} positive rows were found in "
+        "the fold predictions.</p>"
+        if n_expected and n_expected != n_rows
+        else ""
+    )
+    unmatched = int(view.get("n_unmatched") or 0)
+    unmatched_note = (
+        f" {_fmt_int(unmatched)} positive rows have no advisory record in the local files "
+        "and are shown as label only."
+        if unmatched
+        else ""
+    )
+    sort_links = " · ".join(
+        f"<strong>{_escape(label)}</strong>"
+        if key == sort
+        else f"<a href='{_href(run_name, key)}' style='color:var(--accent)'>{_escape(label)}</a>"
+        for key, label in _OUTCOME_SORT_LABELS
+    )
+    other_runs = [r for r in view.get("runs") or [] if r.get("run_name") != run_name]
+    run_links = (
+        " Ranks from the other recorded configurations: "
+        + ", ".join(
+            f"<a href='{_href(str(r.get('run_name')), sort)}' style='color:var(--accent)'>"
+            f"{_escape(_honest_config_text(r))}</a>"
+            for r in other_runs
+        )
+        + "."
+        if other_runs
+        else ""
+    )
+    return (
+        back + '<section class="card">'
+        '<div class="card__header"><div>'
+        '<p class="eyebrow">Pre-registered out-of-time holdout</p>'
+        "<h2>The advisory outcomes behind the holdout result</h2>"
+        '<p class="kicker">Every positive row of the recorded holdout: a plugin month that was '
+        "followed by a Jenkins security advisory naming the plugin in the next six calendar "
+        "months.</p>"
+        "</div>"
+        '<span class="pill pill--good">recorded holdout</span></div>'
+        "<div class='metrics-row'>"
+        + _metric("Positive plugin months", n_rows)
+        + _metric("Plugins", view.get("n_plugins"))
+        + _metric("Jenkins advisories", view.get("n_advisories"))
+        + _metric("SECURITY issues", view.get("n_issues"))
+        + "</div>"
+        + mismatch
+        + "<p style='color:var(--muted);font-size:.92rem;margin:.8rem 0 .4rem'>"
+        "<strong>How to read the count.</strong> The holdout scores every plugin in each of its "
+        "months, two per fold. A row is positive when an advisory naming the plugin was "
+        "published in the six calendar months after the scored month. One advisory can make "
+        f"several rows positive, so the {_fmt_int(n_rows)} outcomes come from "
+        f"{_fmt_int(view.get('n_plugins'))} plugins named in {_fmt_int(view.get('n_advisories'))} "
+        f"Jenkins security advisories ({_fmt_int(view.get('n_issues'))} SECURITY issues)."
+        f"{_escape(unmatched_note)}</p>"
+        f"<p style='color:var(--muted);font-size:.9rem;margin:.2rem 0 .6rem'>{fold_notes}</p>"
+        "<p style='font-size:.9rem;margin:.2rem 0 .6rem'>"
+        f"Rank is the plugin's position among all plugins scored that month by "
+        f"{_escape(_honest_config_text(run))} (<code>{_escape(run_name)}</code>); 1 is the "
+        f"highest score.{run_links} Sort by: {sort_links}.</p>"
+        "<div style='overflow-x:auto'><table style='width:100%;border-collapse:collapse'>"
+        + thead
+        + "<tbody>"
+        + "".join(_row(r) for r in view["rows"])
+        + "</tbody></table></div>"
+        "<p style='font-size:.78rem;color:var(--muted);margin-top:.8rem'>Advisory dates and "
+        "SECURITY issue numbers come from the local Jenkins advisory dataset and link to "
+        "jenkins.io. The labels are the same for every configuration, so only the ranks change "
+        "between them. Plugin names link to the score page, which shows the plugin's rank at "
+        "every forecast date.</p></section>"
     )
 
 

@@ -75,6 +75,7 @@ from canary.web.ui import (
     _render_model_badge,  # noqa: F401
     _render_model_picker,  # noqa: F401
     _render_operational_panel,  # noqa: F401
+    _render_outcomes_tab,  # noqa: F401
     _render_pypi_tab,  # noqa: F401
     _render_ranking_row,  # noqa: F401
     _render_score_section,  # noqa: F401
@@ -119,7 +120,11 @@ HONEST_VIZ_TIME_SPLIT_STEMS: dict[str, str] = {
 }
 ADVISORY_DATA_ROOT = Path("data/raw/advisories").resolve()
 MODEL_OUTPUTS_ROOT_PARTS = Path("data/processed/models").parts
-VALID_TABS = frozenset({"score", "ml", "about", "casestudy", "honest", "explore", "pypi"})
+VALID_TABS = frozenset(
+    {"score", "ml", "about", "casestudy", "honest", "explore", "pypi", "outcomes"}
+)
+# Row orders of the holdout outcomes page (?tab=outcomes&sort=...); the first is the default.
+OUTCOME_SORTS = ("fold", "rank", "plugin")
 # The tab a bare URL opens: the results, so a visitor sees the validated
 # numbers first and scoring is one click away.
 LANDING_TAB = "honest"
@@ -140,6 +145,7 @@ DEFAULTS: dict[str, Any] = {
     "package": "",
     "pypi_run": "",
     "pypi_fold": "",
+    "sort": "",
 }
 
 STATIC_DIR = Path(__file__).with_name("static")
@@ -1248,6 +1254,126 @@ def _load_honest_case_study(values: dict[str, Any]) -> dict[str, Any] | None:
     return {"run": run, "runs": oot_runs, "folds": folds, "pred_exists": bool(folds)}
 
 
+def _month_end(obs_month: str) -> str:
+    """Last day of ``obs_month`` (``YYYY-MM``) as ``YYYY-MM-DD``; empty on bad input."""
+    from datetime import datetime as _dt
+    from datetime import timedelta as _td
+
+    try:
+        first = _dt.strptime(obs_month, "%Y-%m")
+    except ValueError:
+        return ""
+    return ((first + _td(days=32)).replace(day=1) - _td(days=1)).strftime("%Y-%m-%d")
+
+
+def _label_window_advisories(
+    plugin_id: str, obs_month: str, lookup: AdvisoryLookup | None = None
+) -> list[dict[str, Any]]:
+    """
+    The advisories that make a plugin month's label positive: those published
+    in the six calendar months after ``obs_month`` (months t+1 to t+6). An
+    advisory published during the scored month itself is outside the window.
+    """
+    start, end = _month_end(obs_month), _label_window_end(obs_month)
+    if not start or not end:
+        return []
+    return (lookup or _advisories_in_window)(plugin_id, start, end)
+
+
+def _outcome_advisory(record: dict[str, Any]) -> dict[str, Any]:
+    """An advisory record reduced to what the outcomes page shows: its date,
+    its page and the SECURITY issues it lists for the plugin."""
+    issues = [
+        {
+            "id": str(v.get("security_warning_id") or ""),
+            "url": str(v.get("url_fragment") or record.get("url") or ""),
+        }
+        for v in record.get("vulnerabilities") or []
+        if isinstance(v, dict) and v.get("security_warning_id")
+    ]
+    if not issues:
+        issues = [
+            {"id": str(i), "url": str(record.get("url") or "")}
+            for i in record.get("security_warning_ids") or []
+        ]
+    severity = record.get("severity_summary") or {}
+    published = str(record.get("published_date") or "")
+    return {
+        "advisory_id": str(record.get("advisory_id") or published),
+        "published_date": published,
+        "url": str(record.get("url") or ""),
+        "issues": issues,
+        "max_severity": str(severity.get("max_severity_label") or "").title(),
+        "max_cvss": severity.get("max_cvss_base_score"),
+    }
+
+
+def _load_holdout_outcomes(values: dict[str, Any]) -> dict[str, Any] | None:
+    """
+    Every positive row of a recorded out-of-time run joined with the
+    advisories behind its label: the "advisory outcomes" the holdout metrics
+    are computed over, one row per plugin month. ``oot_run`` selects the
+    configuration whose ranks are shown (the labels, and so the rows, are the
+    same for every configuration) and ``sort`` the row order. None when no
+    out-of-time run exists.
+    """
+    oot_runs = _primary_oot_runs(_load_rolling_backtests())
+    if not oot_runs:
+        return None
+    wanted = str(values.get("oot_run") or "")
+    run = next((r for r in oot_runs if r.get("run_name") == wanted), oot_runs[0])
+    index = honest_viz.ranked_index([ROLLING_RESULTS_ROOT / str(run["run_name"])])
+    rows: list[dict[str, Any]] = []
+    for row in honest_viz.positive_rows(index) if index else []:
+        advisories = [
+            _outcome_advisory(a) for a in _label_window_advisories(row["plugin_id"], row["month"])
+        ]
+        rows.append(
+            {
+                "fold": row["fold"],
+                "plugin_id": row["plugin_id"],
+                "month": row["month"],
+                "rank": row["rank"],
+                "n": row["n"],
+                "advisories": advisories,
+            }
+        )
+    sort = str(values.get("sort") or "")
+    if sort not in OUTCOME_SORTS:
+        sort = OUTCOME_SORTS[0]
+    if sort == "rank":
+        rows.sort(key=lambda r: (r["rank"], r["fold"], r["month"], r["plugin_id"]))
+    elif sort == "plugin":
+        rows.sort(key=lambda r: (r["plugin_id"].lower(), r["month"]))
+    folds = []
+    for fold_meta in run.get("folds") or []:
+        fold = str(fold_meta.get("test_start_month") or "")
+        fold_rows = [r for r in rows if r["fold"] == fold]
+        folds.append(
+            {
+                "fold": fold,
+                "test_end_month": str(fold_meta.get("test_end_month") or fold),
+                "n_rows": len(fold_rows),
+                "n_plugins": len({r["plugin_id"] for r in fold_rows}),
+                "n_expected": int(fold_meta.get("test_positive_count") or 0),
+            }
+        )
+    advisories_seen = [a for r in rows for a in r["advisories"]]
+    return {
+        "run": run,
+        "runs": oot_runs,
+        "rows": rows,
+        "folds": folds,
+        "sort": sort,
+        "n_rows": len(rows),
+        "n_expected": int((run.get("summary") or {}).get("total_test_positives") or 0),
+        "n_plugins": len({r["plugin_id"] for r in rows}),
+        "n_advisories": len({a["advisory_id"] for a in advisories_seen}),
+        "n_issues": len({i["id"] for a in advisories_seen for i in a["issues"]}),
+        "n_unmatched": sum(1 for r in rows if not r["advisories"]),
+    }
+
+
 # ---------------------------------------------------------------------------
 # PyPI cross-check tab: the same protocol on a second ecosystem
 # ---------------------------------------------------------------------------
@@ -1618,6 +1744,8 @@ def render_page(
         )
     elif active_tab == "pypi":
         active_panel_html = _render_pypi_tab(_load_pypi_view(values))
+    elif active_tab == "outcomes":
+        active_panel_html = _render_outcomes_tab(_load_holdout_outcomes(values))
     elif active_tab == "casestudy":
         # Legacy Layer 1 case study (stored-label single-split models); the
         # honest case study lives on the Explore tab.
@@ -1929,6 +2057,7 @@ def app(environ: dict[str, Any], start_response: Any) -> list[bytes]:
             "package": query.get("package", [""])[-1],
             "pypi_run": query.get("pypi_run", [""])[-1],
             "pypi_fold": query.get("pypi_fold", [""])[-1],
+            "sort": query.get("sort", [""])[-1],
         }
     )
     _get_explain = query.get("explain", [""])[-1] == "1"

@@ -546,6 +546,23 @@ def fold_top_n(index: dict[str, Any], fold: str, n_top: int = 25) -> list[dict[s
     return ordered
 
 
+def positive_rows(index: dict[str, Any]) -> list[dict[str, Any]]:
+    """
+    Every positive test row of the indexed runs, one per plugin month, in
+    fold, month, rank order. These are the outcomes a run's metrics are
+    computed over: a plugin is scored in each month of a fold, so it
+    contributes one row for every month whose label was positive.
+    """
+    rows = [
+        dict(row)
+        for fold_rows in index.get("by_fold", {}).values()
+        for row in fold_rows
+        if row["y_true"] == 1
+    ]
+    rows.sort(key=lambda r: (r["fold"], r["month"], r["rank"], r["plugin_id"]))
+    return rows
+
+
 # ---------------------------------------------------------------------------
 # Family ladder per ecosystem: which signal families survive the embargo
 # ---------------------------------------------------------------------------

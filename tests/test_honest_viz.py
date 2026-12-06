@@ -814,3 +814,210 @@ def test_pypi_view_joins_osv_advisories_and_renders(tmp_path: Path, monkeypatch:
     monkeypatch.setattr(webapp, "PYPI_ROLLING_RESULTS_ROOT", tmp_path / "none")
     assert webapp._load_pypi_view({}) is None
     assert "No PyPI results found" in webapp.render_page({"active_tab": "pypi"})
+
+
+# ---------------------------------------------------------------------------
+# Holdout outcomes page: the positive rows behind the recorded result
+# ---------------------------------------------------------------------------
+
+
+def _write_two_month_fold(
+    run_dir: Path, fold: str, rows: list[tuple[str, str, int, float]]
+) -> None:
+    d = run_dir / f"fold_{fold}"
+    d.mkdir(parents=True, exist_ok=True)
+    with (d / "test_predictions.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=["plugin_id", "month", "y_true", "y_prob"])
+        w.writeheader()
+        for pid, month, y, p in rows:
+            w.writerow({"plugin_id": pid, "month": month, "y_true": y, "y_prob": p})
+
+
+def _advisory(day: str, issues: list[str], cvss: float | None = None) -> dict[str, Any]:
+    url = f"https://example.test/advisory/{day}/"
+    return {
+        "advisory_id": day,
+        "published_date": day,
+        "url": url,
+        "security_warning_ids": issues,
+        "vulnerabilities": [
+            {"security_warning_id": i, "url_fragment": f"{url}#{i}"} for i in issues
+        ],
+        "severity_summary": {
+            "max_severity_label": "high" if cvss else None,
+            "max_cvss_base_score": cvss,
+        },
+    }
+
+
+def test_positive_rows_are_one_per_positive_plugin_month_in_fold_month_rank_order(
+    tmp_path: Path,
+) -> None:
+    run = tmp_path / "run"
+    _write_two_month_fold(
+        run,
+        "2025-09",
+        [("a", "2025-09", 0, 0.9), ("b", "2025-09", 1, 0.2), ("b", "2025-10", 1, 0.8)],
+    )
+    _write_two_month_fold(
+        run,
+        "2025-07",
+        [
+            ("a", "2025-07", 1, 0.3),
+            ("b", "2025-07", 1, 0.7),
+            ("c", "2025-07", 0, 0.5),
+            ("a", "2025-08", 1, 0.6),
+        ],
+    )
+    index = honest_viz.ranked_index([run])
+    assert index is not None
+    rows = honest_viz.positive_rows(index)
+    # A plugin positive in both months of a fold counts twice; negatives never appear.
+    assert [(r["fold"], r["month"], r["plugin_id"], r["rank"]) for r in rows] == [
+        ("2025-07", "2025-07", "b", 1),
+        ("2025-07", "2025-07", "a", 3),
+        ("2025-07", "2025-08", "a", 1),
+        ("2025-09", "2025-09", "b", 2),
+        ("2025-09", "2025-10", "b", 1),
+    ]
+    assert honest_viz.positive_rows({}) == []
+
+
+def test_label_window_advisories_cover_the_six_months_after_the_scored_month() -> None:
+    seen: list[tuple[str, str, str]] = []
+
+    def lookup(plugin_id: str, after: str, before: str) -> list[dict[str, Any]]:
+        seen.append((plugin_id, after, before))
+        days = ["2025-07-31", "2025-08-01", "2026-01-31", "2026-02-01"]
+        return [{"published_date": d} for d in days if after < d <= before]
+
+    found = webapp._label_window_advisories("a", "2025-07", lookup)
+    # Months t+1 to t+6: an advisory in the scored month or in month t+7 is outside.
+    assert [r["published_date"] for r in found] == ["2025-08-01", "2026-01-31"]
+    assert seen == [("a", "2025-07-31", "2026-01-31")]
+    assert webapp._label_window_advisories("a", "not-a-month", lookup) == []
+
+
+def test_holdout_outcomes_join_each_positive_row_with_its_advisories(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    rolling = tmp_path / "rolling"
+    advisories = tmp_path / "advisories"
+    advisories.mkdir()
+    for name, model in (("oot_a", "logistic"), ("oot_b", "xgboost")):
+        payload = _rolling_payload(
+            embargo=True,
+            prefixes=["ghclock_"],
+            model=model,
+            folds=[("2025-07", 0.65 if model == "logistic" else 0.6, 4)],
+        )
+        payload["folds"][0].update(test_end_month="2025-08")
+        payload["summary"]["total_test_positives"] = 4
+        (rolling / name).mkdir(parents=True)
+        (rolling / name / "rolling_backtest.json").write_text(json.dumps(payload), encoding="utf-8")
+        _write_two_month_fold(
+            rolling / name,
+            "2025-07",
+            [
+                ("a", "2025-07", 1, 0.2),
+                ("b", "2025-07", 1, 0.9),
+                ("c", "2025-07", 0, 0.5),
+                ("a", "2025-08", 1, 0.8),
+                ("b", "2025-08", 0, 0.7),
+                ("c", "2025-08", 1, 0.1),
+            ],
+        )
+    # One advisory inside both of a's windows, a second inside the August window only.
+    (advisories / "a.advisories.real.jsonl").write_text(
+        json.dumps(_advisory("2025-09-03", ["SECURITY-1"], 7.5))
+        + "\n"
+        + json.dumps(_advisory("2026-02-10", ["SECURITY-2", "SECURITY-3"]))
+        + "\n",
+        encoding="utf-8",
+    )
+    # An older record shape: issue ids only, no per-issue links.
+    bare = _advisory("2025-09-03", ["SECURITY-4"])
+    del bare["vulnerabilities"]
+    (advisories / "b.advisories.real.jsonl").write_text(json.dumps(bare) + "\n", encoding="utf-8")
+    monkeypatch.setattr(webapp, "ROLLING_RESULTS_ROOT", rolling)
+    monkeypatch.setattr(webapp, "ADVISORY_DATA_ROOT", advisories)
+
+    view = webapp._load_holdout_outcomes({"oot_run": "not-a-run", "sort": "not-a-sort"})
+    assert view is not None
+    assert view["run"]["run_name"] == "oot_a" and view["sort"] == "fold"
+    assert [(r["plugin_id"], r["month"], r["rank"], r["n"]) for r in view["rows"]] == [
+        ("b", "2025-07", 1, 3),
+        ("a", "2025-07", 3, 3),
+        ("a", "2025-08", 1, 3),
+        ("c", "2025-08", 3, 3),
+    ]
+    # Four positive plugin months from three plugins and two advisory dates; the
+    # plugin with no advisory file is counted as unmatched, never dropped.
+    assert (view["n_rows"], view["n_expected"], view["n_plugins"]) == (4, 4, 3)
+    assert (view["n_advisories"], view["n_issues"], view["n_unmatched"]) == (2, 4, 1)
+    assert view["folds"] == [
+        {
+            "fold": "2025-07",
+            "test_end_month": "2025-08",
+            "n_rows": 4,
+            "n_plugins": 3,
+            "n_expected": 4,
+        }
+    ]
+    a_august = view["rows"][2]["advisories"]
+    assert [adv["advisory_id"] for adv in a_august] == ["2025-09-03", "2026-02-10"]
+    assert [i["id"] for i in a_august[1]["issues"]] == ["SECURITY-2", "SECURITY-3"]
+    # Without per-issue links the issue falls back to the advisory page.
+    assert view["rows"][0]["advisories"][0]["issues"] == [
+        {"id": "SECURITY-4", "url": "https://example.test/advisory/2025-09-03/"}
+    ]
+
+    by_rank = webapp._load_holdout_outcomes({"oot_run": "oot_b", "sort": "rank"})
+    assert by_rank is not None and by_rank["run"]["run_name"] == "oot_b"
+    assert [r["rank"] for r in by_rank["rows"]] == [1, 1, 3, 3]
+    by_plugin = webapp._load_holdout_outcomes({"sort": "plugin"})
+    assert by_plugin is not None
+    assert [r["plugin_id"] for r in by_plugin["rows"]] == ["a", "a", "b", "c"]
+
+    page = webapp.render_page({"active_tab": "outcomes"})
+    assert "The advisory outcomes behind the holdout result" in page
+    assert 'href="https://example.test/advisory/2025-09-03/#SECURITY-1"' in page
+    assert "High (7.5)" in page and "label only, no advisory record found" in page
+    assert "4 outcomes come from 3 plugins named in 2 Jenkins security advisories" in page
+    assert "/?tab=outcomes&amp;oot_run=oot_b&amp;sort=fold" in page  # the other configuration
+
+    # The count on the Results and Explore tabs is the way in.
+    assert "<a href='/?tab=outcomes'" in webapp.render_page({"active_tab": "honest"})
+    assert "/?tab=outcomes&amp;oot_run=oot_a" in webapp.render_page({"active_tab": "explore"})
+
+    captured: list[str] = []
+    body = webapp.app(
+        {"REQUEST_METHOD": "GET", "PATH_INFO": "/", "QUERY_STRING": "tab=outcomes&sort=rank"},
+        lambda status, headers: captured.append(status),
+    )
+    assert captured == ["200 OK"]
+    assert "<strong>rank</strong>" in b"".join(body).decode("utf-8")
+
+
+def test_holdout_outcomes_page_explains_missing_runs_and_count_mismatches(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    rolling = tmp_path / "rolling"
+    rolling.mkdir()
+    monkeypatch.setattr(webapp, "ROLLING_RESULTS_ROOT", rolling)
+    monkeypatch.setattr(webapp, "ADVISORY_DATA_ROOT", tmp_path / "advisories")
+    assert webapp._load_holdout_outcomes({}) is None
+    assert "No out-of-time run found" in webapp.render_page({"active_tab": "outcomes"})
+
+    payload = _rolling_payload(
+        embargo=True, prefixes=["ghclock_"], model="logistic", folds=[("2025-07", 0.65, 2)]
+    )
+    payload["summary"]["total_test_positives"] = 2
+    (rolling / "oot").mkdir()
+    (rolling / "oot" / "rolling_backtest.json").write_text(json.dumps(payload), encoding="utf-8")
+    assert "No fold predictions found" in webapp.render_page({"active_tab": "outcomes"})
+
+    # A summary that disagrees with the fold predictions is stated, not hidden.
+    _write_fold(rolling / "oot", "2025-07", [("a", 1, 0.9), ("b", 0, 0.5)])
+    page = webapp.render_page({"active_tab": "outcomes"})
+    assert "The run summary records 2 positives and 1 positive rows were found" in page
