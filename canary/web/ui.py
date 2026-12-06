@@ -5291,7 +5291,17 @@ def _render_outcomes_tab(view: dict[str, Any] | None) -> str:
         if not scored:
             return "<span style='color:var(--muted)'>—</span>"
         worst = max(scored, key=lambda a: a["max_cvss"])
-        return f"{_escape(worst['max_severity'])} ({worst['max_cvss']:.1f})"
+        level = worst["max_severity"].lower()
+        # Same severity colours as the case-study tables.
+        color = (
+            "#e05c5c"
+            if level in ("high", "critical")
+            else ("#e6a01e" if level == "medium" else "var(--muted)")
+        )
+        return (
+            f'<span style="color:{color};font-weight:600">'
+            f"{_escape(worst['max_severity'])} ({worst['max_cvss']:.1f})</span>"
+        )
 
     def _row(row: dict[str, Any]) -> str:
         plugin = _escape(row["plugin_id"])

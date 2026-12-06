@@ -982,7 +982,9 @@ def test_holdout_outcomes_join_each_positive_row_with_its_advisories(
     page = webapp.render_page({"active_tab": "outcomes"})
     assert "The advisory outcomes behind the holdout result" in page
     assert 'href="https://example.test/advisory/2025-09-03/#SECURITY-1"' in page
-    assert "High (7.5)" in page and "label only, no advisory record found" in page
+    assert "label only, no advisory record found" in page
+    # Severity uses the case-study colours: red for high.
+    assert '<span style="color:#e05c5c;font-weight:600">High (7.5)</span>' in page
     assert "4 outcomes come from 3 plugins named in 2 Jenkins security advisories" in page
     assert "/?tab=outcomes&amp;oot_run=oot_b&amp;sort=fold" in page  # the other configuration
 
