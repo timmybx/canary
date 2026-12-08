@@ -47,8 +47,8 @@ Usage
     python tools/make_figures.py --only h1_forest h3_retention --out-dir /tmp/figs
 
 Defaults follow the praxis: the precision/coverage and calibration figures use
-the Advisory+SWH time-split model (Table 4-4); the H3 retention figure uses the
-full no-window model (Section 4.6); SHAP importance uses the full cleaned model.
+the Advisory+SWH time-split model (Table 4-2); the H3 retention figure uses the
+full no-window model (Section 4.8); SHAP importance uses the full cleaned model.
 """
 
 from __future__ import annotations

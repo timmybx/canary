@@ -15,11 +15,11 @@ This tool aggregates those per-model lists across a set of model directories
 direction, the number of models in which the feature appeared among the top
 contributors and its mean |SHAP| across those models.
 
-This is the source of record for the praxis SHAP consistency results
-(Section 4.4.5 and the feature-family discussion in 4.4.6-4.4.9), replacing
-hand-assembled tables. A feature that appears in both directions across
-different models is reported under the direction where it appears more often,
-with the conflict recorded in the JSON output.
+This is the cross-model stability check behind the SHAP consistency results,
+replacing hand-assembled tables. The praxis itself now reports a single-model
+ranking (Section 4.4.4; see tools/shap_single_model.py). A feature that appears in both
+directions across different models is reported under the direction where it appears more
+often, with the conflict recorded in the JSON output.
 
 Usage
 -----

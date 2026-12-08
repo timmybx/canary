@@ -28,7 +28,7 @@ from canary.build.monthly_labels import _row_has_advisory_this_month
 # the final training months share advisory events with the test window, and
 # calendar position lets tree models specialize to exactly those months
 # (label-maturity optimism; ~+0.21 pooled AP on the advisory+SWH headline
-# configuration with no change to within-month P@10, praxis Section 4.4.3).
+# configuration with no change to within-month P@10, praxis Section 4.4.1).
 # Pass include_window_features=True (CLI: --include-window-features) to
 # reproduce the historical window-bearing configurations.
 WINDOW_FEATURE_COLUMNS = {"window_index", "window_month", "window_year"}
@@ -703,7 +703,7 @@ def train_model(
     # encodes that ("no severity / count / recency to date"). The previous
     # global median imputation placed no-history plugins in the middle of the
     # observed severity range, entangling them with genuine mid-severity
-    # history (praxis Section 4.4.6). All other families keep median
+    # history (praxis Section 3.9). All other families keep median
     # imputation, where missingness reflects incomplete public coverage.
     # NOTE: feature_cols is reordered so that the saved feature_columns.json
     # matches the ColumnTransformer's output order (advisory block first).

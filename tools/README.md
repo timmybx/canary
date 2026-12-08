@@ -104,7 +104,7 @@ docker compose run --rm canary python tools/dedup_precision.py \
 ```
 
 Jenkins and PyPI results are documented in `crossval/pypi/README.md` and in
-the praxis (Tables 4-4 and 4-6).
+the praxis (Tables 4-4 and 4-10).
 
 ---
 
@@ -153,7 +153,7 @@ outcome can only be recorded where someone is looking, so maintenance
 conditions that correlate with attention inherit a protective-looking
 marginal association. Test-window estimates are underpowered (few positives)
 and partially right-censored; the train window is authoritative. H1 is
-therefore **not supported as stated**; see praxis Section 4.6, and
+therefore **not supported as stated**; see praxis Section 4.8, and
 `simpson_stratified.py` below for a direct test of the mechanism.
 
 ### Supplementary off hours factors (added September 2026)
@@ -320,7 +320,8 @@ docker compose run --rm canary python tools/brier_score.py \
 | `xgb_6m_advisory_swh_time` (headline) | 4,106 | 0.0188 | 0.0141 | 0.0184 | **+0.236** |
 | `xgb_6m_full_cleaned_time` (deployed) | 4,106 | 0.0188 | 0.0135 | 0.0184 | **+0.268** |
 
-This is the preliminary check reported in praxis Section 4.7. It is
+This was the preliminary check on the stored-label models (the praxis now
+reports calibration for the embargoed champion, Section 4.6.3). It is
 necessary but not sufficient for interpreting scores as probabilities;
 formal calibration (reliability analysis, ECE, threshold justification)
 remains future work.
@@ -367,7 +368,7 @@ docker compose run --rm canary python tools/shap_single_model.py \
 ```
 
 Results live in the JSON artifacts and regenerate after the imputation
-correction retrain; see praxis Sections 4.4.5-4.4.9 for the reported
+correction retrain; see praxis Section 4.4.4 for the reported
 interpretation.
 
 ---
@@ -758,7 +759,7 @@ the positive Brier skill recorded for the stored-label models in
 separation). Post-hoc calibration (Platt or isotonic fitted on the development
 folds, applied to the holdout) is the step before any threshold use; it is
 monotone, so it would not change a ranking number. Praxis Sections 3.10.5,
-3.11, 4.6 and 4.7.
+3.11, 4.6, 4.9 and 5.4.
 
 ---
 
@@ -778,7 +779,7 @@ experiments). Requires matplotlib (dev dependency).
 | `shap_profiles.png` | `results/shap_single_model.json` (dependence small-multiples) |
 | `shap_consistency.png` | `results/shap_consistency.json` (stability check) |
 | `shap_importance.png` | `<model>/feature_selection.json` (superseded by shap_single) |
-| `fold_timeline.png` | `rolling_backtest/<run>/rolling_backtest.json` for the three declared configurations (`TIMELINE_SERIES`): per fold ROC-AUC across the 13 embargoed development folds and the 3 pre registered holdout folds |
+| `fold_timeline.png` | `rolling_backtest/<run>/rolling_backtest.json` for the three declared configurations (`TIMELINE_SERIES`): per-fold ROC-AUC across the 13 embargoed development folds and the 3 pre-registered holdout folds |
 | `honest_shap.png` | `rolling_backtest/ghclock_installs_xgb/fold_*/metrics.json` and `oot_runnerup/fold_*/metrics.json` (mean \|SHAP\| per fold); clock colours from the coefficient signs in `ghclock_installs_logistic/fold_*/metrics.json` |
 | `leakage_timeline.png` | none (schematic): one plugin's training and test rows around the reference forecast date, stored labels beside embargoed labels; praxis Section 3.10.3 and the defense deck |
 | `eval_layers.png` | none (schematic): the four validation layers as train/test cuts on the panel calendar (single-split cuts, 13 embargoed rolling folds, 3 holdout folds); praxis Section 3.10 |

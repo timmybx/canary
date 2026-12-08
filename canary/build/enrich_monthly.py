@@ -49,7 +49,7 @@ without re-running the monthly build (and without any new data collection):
     uses the series only through T-1, since month T's figures publish
     after T ends.
 
-Encoding convention (deliberate — see praxis Section 4.4.6 on imputation
+Encoding convention (deliberate — see praxis Section 3.9 on imputation
 semantics): these families emit NO missing values. A "never happened yet"
 recency is encoded as the cap value (``ADVHIST_MONTHS_CAP`` months /
 ``GHCLOCK_DAYS_CAP`` days) together with an explicit ``*_has_history`` /

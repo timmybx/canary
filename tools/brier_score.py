@@ -14,7 +14,8 @@ means the model's probabilities carry information beyond always predicting
 the base rate; this is a necessary (not sufficient) condition for the
 scores to be interpretable as probabilities.
 
-This is the preliminary calibration check reported in praxis Section 4.7.
+This was the preliminary calibration check on the stored-label models; the
+praxis now reports calibration for the embargoed champion (Section 4.6.3).
 Formal calibration (reliability analysis, ECE, threshold justification)
 remains future work; see also the ``calibration`` figure in
 ``tools/make_figures.py``.

@@ -102,7 +102,7 @@ class MLScorer:
 
 
 # ---------------------------------------------------------------------------
-# CANARY risk thresholds (mirrors Table 1-1 in the praxis)
+# CANARY risk thresholds (score bands used by the scorer)
 # ---------------------------------------------------------------------------
 
 _LOW_THRESHOLD = 0.05

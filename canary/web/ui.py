@@ -5218,7 +5218,7 @@ _OUTCOME_SORT_LABELS = (("fold", "fold and month"), ("rank", "rank"), ("plugin",
 
 def _render_outcomes_tab(view: dict[str, Any] | None) -> str:
     """
-    The holdout's advisory outcomes, row by row: every positive plugin month
+    The holdout's advisory outcomes, row by row: every positive plugin-month
     of a recorded out-of-time run with the advisory behind its label and the
     plugin's rank that month. Reached from the "advisory outcomes" count on
     the Results and Explore tabs; display only, read from the recorded fold
@@ -5381,13 +5381,13 @@ def _render_outcomes_tab(view: dict[str, Any] | None) -> str:
         '<div class="card__header"><div>'
         '<p class="eyebrow">Pre-registered out-of-time holdout</p>'
         "<h2>The advisory outcomes behind the holdout result</h2>"
-        '<p class="kicker">Every positive row of the recorded holdout: a plugin month that was '
+        '<p class="kicker">Every positive row of the recorded holdout: a plugin-month that was '
         "followed by a Jenkins security advisory naming the plugin in the next six calendar "
         "months.</p>"
         "</div>"
         '<span class="pill pill--good">recorded holdout</span></div>'
         "<div class='metrics-row'>"
-        + _metric("Positive plugin months", n_rows)
+        + _metric("Positive plugin-months", n_rows)
         + _metric("Plugins", view.get("n_plugins"))
         + _metric("Jenkins advisories", view.get("n_advisories"))
         + _metric("SECURITY issues", view.get("n_issues"))

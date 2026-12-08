@@ -1270,7 +1270,7 @@ def _label_window_advisories(
     plugin_id: str, obs_month: str, lookup: AdvisoryLookup | None = None
 ) -> list[dict[str, Any]]:
     """
-    The advisories that make a plugin month's label positive: those published
+    The advisories that make a plugin-month's label positive: those published
     in the six calendar months after ``obs_month`` (months t+1 to t+6). An
     advisory published during the scored month itself is outside the window.
     """
@@ -1312,7 +1312,7 @@ def _load_holdout_outcomes(values: dict[str, Any]) -> dict[str, Any] | None:
     """
     Every positive row of a recorded out-of-time run joined with the
     advisories behind its label: the "advisory outcomes" the holdout metrics
-    are computed over, one row per plugin month. ``oot_run`` selects the
+    are computed over, one row per plugin-month. ``oot_run`` selects the
     configuration whose ranks are shown (the labels, and so the rows, are the
     same for every configuration) and ``sort`` the row order. None when no
     out-of-time run exists.

@@ -951,7 +951,7 @@ def test_holdout_outcomes_join_each_positive_row_with_its_advisories(
         ("a", "2025-08", 1, 3),
         ("c", "2025-08", 3, 3),
     ]
-    # Four positive plugin months from three plugins and two advisory dates; the
+    # Four positive plugin-months from three plugins and two advisory dates; the
     # plugin with no advisory file is counted as unmatched, never dropped.
     assert (view["n_rows"], view["n_expected"], view["n_plugins"]) == (4, 4, 3)
     assert (view["n_advisories"], view["n_issues"], view["n_unmatched"]) == (2, 4, 1)

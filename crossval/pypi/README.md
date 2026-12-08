@@ -175,8 +175,9 @@ several top-k rows. Deduplicating to each package's highest-scored test row
 The row-level XGBoost P@10 of 1.000 collapses to only three distinct packages;
 under deduplication P@10 is 0.700 (~42x the 1.68% base rate). The
 deduplicated values are the ones to treat as primary when describing triage
-precision, and they are what the praxis reports (Table 4-4, "component level
-P@k") — the row-level columns in the table above are not comparable to it.
+precision, and deduplicated precision is what the praxis reports (precision at
+k over distinct plugins, Section 3.10.5; PyPI results in Table 4-10) — the
+row-level columns in the table above are not comparable to it.
 
 ## Scripts
 

@@ -548,7 +548,7 @@ def fold_top_n(index: dict[str, Any], fold: str, n_top: int = 25) -> list[dict[s
 
 def positive_rows(index: dict[str, Any]) -> list[dict[str, Any]]:
     """
-    Every positive test row of the indexed runs, one per plugin month, in
+    Every positive test row of the indexed runs, one per plugin-month, in
     fold, month, rank order. These are the outcomes a run's metrics are
     computed over: a plugin is scored in each month of a fold, so it
     contributes one row for every month whose label was positive.

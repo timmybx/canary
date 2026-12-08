@@ -10,7 +10,7 @@ Aggregating SHAP across model configurations (tools/shap_consistency.py) mixes
 incomparable magnitudes (5-feature vs 40-feature models), non-SHAP fallbacks
 (Random Forest MDI, logistic coefficients), and algorithm-dependent direction
 labels. This tool instead reports from a single well specified configuration,
-the same way the praxis reports precision (Table 4-4).
+the same way the praxis reports precision (Section 4.4.1).
 
 Why direction-by-correlation
 ----------------------------
