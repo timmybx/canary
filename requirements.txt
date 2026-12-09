@@ -370,15 +370,15 @@ cryptography==51.0.1 \
     # via
     #   canary (pyproject.toml)
     #   google-auth
-google-api-core[grpc]==2.45.0 \
-    --hash=sha256:9dd9d05baaa141d95a09eb99b30922fd8de5e43c2a9531cf4b501d1201339188 \
-    --hash=sha256:d965b90fc29e1f8cd84a6e4af2154fd008dd6d74b5fd322e02c6b858cfcac355
+google-api-core[grpc]==2.46.0 \
+    --hash=sha256:366e15efcac99677d83dc5f8abc3a533b9e41be771389624e307c44d60819f9b \
+    --hash=sha256:3c2772e27f3712a1df05a788eb2728dd1d84363a02f0aaf8ef27d48efd49afed
     # via
     #   google-cloud-bigquery
     #   google-cloud-core
-google-auth[pyopenssl]==2.63.3 \
-    --hash=sha256:20de3285321a509e1497a5bc7e75f35f0bce0fe47f751345b1d2a929d79ea6f0 \
-    --hash=sha256:88963208be0f9c55f54dd7901cbad9c99665be28ef8876a943a8fbaa4e540a4c
+google-auth[pyopenssl]==2.63.4 \
+    --hash=sha256:4433d2eeadee8c4bb5b5f5bdb3f22ee73ce6f8f27f9befd9519732c49a54cc1d \
+    --hash=sha256:9d8b9b1601b836645c6a98d64a04bfff435025753574f83d4bce9f228a8c0a62
     # via
     #   google-api-core
     #   google-cloud-bigquery
@@ -387,9 +387,9 @@ google-cloud-bigquery==3.47.1 \
     --hash=sha256:b8ff7ecdb16a3897fceaa972b164ee772a303442fb413e65703ce8d378e54db2 \
     --hash=sha256:f1affd88fa5822674af9f20a36ded054d693e0973e34fba142ff4dd9917be7c0
     # via canary (pyproject.toml)
-google-cloud-core==2.8.0 \
-    --hash=sha256:365f8e4518ae81c8101b8dea5fc1c32a960badedb8b511f19db2843cbbd285d2 \
-    --hash=sha256:e235b0952f7ffe7b9c71a4cf96b506d9cfb557e22557c412f0df9b7068b5d007
+google-cloud-core==2.9.0 \
+    --hash=sha256:69ae4680e51b1d2aa08352b440b414054640da5320728ac01a7076593d2d4b69 \
+    --hash=sha256:c0aac6c608d7761db02df928ed3db62ccb3cfdcd57aa41e60a641296b3ce241a
     # via google-cloud-bigquery
 google-crc32c==1.9.1 \
     --hash=sha256:0064698c7e3610f6ddbe957095891bea4b17cc74a72fa0f080c91938eb823f90 \
@@ -525,9 +525,9 @@ lightgbm==4.7.0 \
     --hash=sha256:f42d1e5b32b6f170e606d7c689c6165671da98d7bf37f1addec2623efc8740c9 \
     --hash=sha256:f8e20f682c9aabd000bcf4a7ed8aa6f473c1adfecccae34ec24e823d156f4af0
     # via canary (pyproject.toml)
-narwhals==2.30.0 \
-    --hash=sha256:b46b33de7b34d75af41bfcb1e1c4cebf9f0426e2c5d1a72a88e57adae9ffefba \
-    --hash=sha256:ccd50c05e38f94ced64b2b0835c606d91f28d08b186dbec35e0a43a11a091dd5
+narwhals==2.31.0 \
+    --hash=sha256:0c24d825592f8dee23e9fc869d7a129456481f6e7708def3091d04f68efafde6 \
+    --hash=sha256:f41ade477d3e252841b2dc89b6085933f598560859fc32413f8b0dab636a8aec
     # via
     #   lightgbm
     #   scikit-learn
