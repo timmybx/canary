@@ -128,6 +128,8 @@ FACTOR_LABELS = {
     "weekend": "Any weekend commits\n(fraction > 0)",
     "late night": "Any late night commits\n(fraction > 0)",
 }
+# The factors H1 itself names; the other rows are supplementary signals.
+H1_FACTOR_KEYS = ("releases", "team", "either")
 
 
 def _dedup_ranking(model_dir: str | Path) -> list[bool]:
@@ -146,19 +148,22 @@ def _dedup_ranking(model_dir: str | Path) -> list[bool]:
     return labels
 
 
-def fig_h1_forest(out: Path, h1_json: str) -> None:
+def fig_h1_forest(out: Path, h1_json: str, h1_only: bool = False) -> None:
+    """Forest plot of the marginal odds ratios; ``h1_only`` keeps the three H1 factors."""
     entries = [e for e in json.loads(Path(h1_json).read_text()) if e.get("window") == "train"]
     names, ors, lows, highs = [], [], [], []
     for e in entries:
         key = next((k for k in FACTOR_LABELS if e["factor"].startswith(k)), None)
         if key is None or "odds_ratio" not in e:
             continue
+        if h1_only and key not in H1_FACTOR_KEYS:
+            continue
         names.append(FACTOR_LABELS[key])
         ors.append(e["odds_ratio"])
         lows.append(e["ci_low"])
         highs.append(e["ci_high"])
     ys = range(len(names))[::-1]
-    fig, ax = plt.subplots(figsize=(7, 4.0))
+    fig, ax = plt.subplots(figsize=(7, 1.0 + 0.5 * len(names)))
     for y, o, lo, hi in zip(ys, ors, lows, highs, strict=True):
         ax.plot([lo, hi], [y, y], color="#1f4e79", linewidth=2)
         ax.plot(o, y, "o", color="#1f4e79", markersize=7)
@@ -175,11 +180,13 @@ def fig_h1_forest(out: Path, h1_json: str) -> None:
     ax.set_xlim(0.22, 2.3)
     ax.minorticks_off()
     ax.set_ylim(-0.7, len(names) - 0.2)
-    ax.legend(loc="lower left", fontsize=8, framealpha=1.0)
+    # With only the H1 rows every point sits left of 1.0, so the legend moves right.
+    ax.legend(loc="lower right" if h1_only else "lower left", fontsize=8, framealpha=1.0)
     ax.set_yticks(list(ys))
     ax.set_yticklabels(names, fontsize=9)
     ax.set_xlabel("Odds ratio for advisory within 6 months (log scale, train window)")
-    ax.set_title("Marginal odds ratios: H1 factors and supplementary signals", fontsize=11)
+    title = "H1 factors" if h1_only else "H1 factors and supplementary signals"
+    ax.set_title(f"Marginal odds ratios: {title}", fontsize=11)
     fig.tight_layout()
     fig.savefig(out / "h1_forest.png")
     plt.close(fig)
@@ -403,9 +410,18 @@ def fig_shap_single(out: Path, src: str, top_n: int = 16) -> None:
     ax.set_xticks(ticks)
     ax.set_xticklabels([f"{abs(t):.1f}" for t in ticks], fontsize=8)
     ax.set_xlabel("Mean |SHAP|  (high value lowers risk <-- | --> high value raises risk)")
-    ax.set_title(f"Top {len(rows)} features by SHAP importance ({j['model']})", fontsize=12)
-    handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in FAMILY_COLORS.values()]
-    ax.legend(handles, list(FAMILY_COLORS), loc="lower right", fontsize=8, framealpha=1.0)
+    # The model identifier is a repository name, not a reader-facing label; the
+    # figure caption names the configuration.
+    ax.set_title(f"Top {len(rows)} features by SHAP importance", fontsize=12)
+    # Legend: only the families that have a bar, plus a key for the faded bars.
+    present = [fam for fam in FAMILY_COLORS if any(f["family"] == fam for f, _ in rows)]
+    handles = [plt.Rectangle((0, 0), 1, 1, color=FAMILY_COLORS[fam]) for fam in present]
+    labels = list(present)
+    if any(f.get("direction_weak") for f, _ in rows):
+        threshold = j.get("ambiguous_corr_threshold", 0.2)
+        handles.append(plt.Rectangle((0, 0), 1, 1, color="#888780", alpha=0.45))
+        labels.append(f"Faded: weak direction (|r| < {threshold:g})")
+    ax.legend(handles, labels, loc="lower right", fontsize=8, framealpha=1.0)
     fig.tight_layout()
     fig.savefig(out / "shap_single.png")
     plt.close(fig)
@@ -1147,7 +1163,7 @@ FIGURES = {
     "shap_single": lambda out, a: fig_shap_single(out, a.shap_single_json),
     "shap_consistency": lambda out, a: fig_shap_consistency(out, a.shap_consistency_json),
     "simpson": lambda out, a: fig_simpson(out, a.simpson_json),
-    "h1_forest": lambda out, a: fig_h1_forest(out, a.h1_json),
+    "h1_forest": lambda out, a: fig_h1_forest(out, a.h1_json, a.h1_only),
     "precision_coverage": lambda out, a: fig_precision_coverage(out, a.pc_model),
     "h3_retention": lambda out, a: fig_h3_retention(out, a.h3_model),
     "calibration": lambda out, a: fig_calibration(out, a.pc_model),
@@ -1161,6 +1177,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Generate praxis figures from saved artifacts.")
     parser.add_argument("--out-dir", default=OUT_DIR)
     parser.add_argument("--h1-json", default=H1_JSON)
+    parser.add_argument(
+        "--h1-only",
+        action="store_true",
+        help="h1_forest: plot only the three H1 factors (the praxis figure)",
+    )
     parser.add_argument("--simpson-json", default=SIMPSON_JSON)
     parser.add_argument("--shap-consistency-json", default=SHAP_CONSISTENCY_JSON)
     parser.add_argument("--shap-single-json", default=SHAP_SINGLE_JSON)

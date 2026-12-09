@@ -801,4 +801,6 @@ docker compose run --rm canary python tools/make_figures.py \
 ```
 
 `h1_forest.png` now carries six rows (the four H1 factors plus the two
-supplementary off hours factors) with the legend at lower left.
+supplementary off hours factors) with the legend at lower left. Pass `--h1-only` to plot
+just the three factors H1 names (releases, team, either), which is the form
+the praxis uses (Figure 4-4); the legend then moves to the lower right.

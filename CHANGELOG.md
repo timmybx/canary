@@ -12,6 +12,8 @@ This project follows a lightweight adaptation of “Keep a Changelog”.
 
 ### Changed
 - **Praxis cross-references refreshed.** Section and table pointers in `tools/README.md`, `crossval/pypi/README.md` and in comments and docstrings (`canary/build/enrich_monthly.py`, `canary/train/baseline.py`, `canary/scoring/ml.py`, `tools/brier_score.py`, `tools/make_figures.py`, `tools/shap_consistency.py`, `tools/shap_single_model.py`) now match the current praxis numbering. The holdout outcomes page and its docstrings now write "plugin-months" with a hyphen, matching the rest of the console and the praxis. Wording only; no behavior change.
+- **`tools/make_figures.py`: cleaner single-model SHAP figure.** `shap_single.png` no longer prints the repository model identifier in its title, its legend lists only the feature families that have a bar, and a legend entry now explains the faded bars (weak direction, |r| below the threshold recorded in the JSON). The plotted values are unchanged.
+- **`tools/make_figures.py`: `--h1-only` for the H1 forest plot.** `h1_forest.png` can now be drawn with only the three factors H1 names (stale releases, small team, either), dropping the supplementary commit-staleness and off hours rows. This is the form the praxis uses for Figure 4-4. The default six-row figure is unchanged.
 
 ## [0.1.22] - 2026-12-02
 
