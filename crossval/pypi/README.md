@@ -176,7 +176,7 @@ The row-level XGBoost P@10 of 1.000 collapses to only three distinct packages;
 under deduplication P@10 is 0.700 (~42x the 1.68% base rate). The
 deduplicated values are the ones to treat as primary when describing triage
 precision, and deduplicated precision is what the praxis reports (precision at
-k over distinct plugins, Section 3.10.5; PyPI results in Table 4-10) — the
+k over distinct plugins, Section 3.10.5; PyPI results in Table 4-11) — the
 row-level columns in the table above are not comparable to it.
 
 ## Scripts
