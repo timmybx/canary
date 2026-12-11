@@ -383,9 +383,9 @@ google-auth[pyopenssl]==2.63.4 \
     #   google-api-core
     #   google-cloud-bigquery
     #   google-cloud-core
-google-cloud-bigquery==3.47.1 \
-    --hash=sha256:b8ff7ecdb16a3897fceaa972b164ee772a303442fb413e65703ce8d378e54db2 \
-    --hash=sha256:f1affd88fa5822674af9f20a36ded054d693e0973e34fba142ff4dd9917be7c0
+google-cloud-bigquery==3.47.2 \
+    --hash=sha256:5d888b9b04bb8390b78ab4ea684033900988d5b88ae297175cfad0040f223cc1 \
+    --hash=sha256:5e97f395dc0721b6e2b2fcadebfe7bc3bb8a44dc5afd333e1ebde45a70668dde
     # via canary (pyproject.toml)
 google-cloud-core==2.9.0 \
     --hash=sha256:69ae4680e51b1d2aa08352b440b414054640da5320728ac01a7076593d2d4b69 \
