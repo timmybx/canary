@@ -782,7 +782,9 @@ def train_model(
     }
 
     if len(np.unique(y_test)) > 1:
-        metrics["roc_auc"] = float(roc_auc_score(y_test, y_prob))
+        # scikit-learn 1.10 widened the inferred return type of roc_auc_score
+        # (array API support); binary scoring on NumPy input still returns a float.
+        metrics["roc_auc"] = float(cast(float, roc_auc_score(y_test, y_prob)))
         metrics["average_precision"] = float(average_precision_score(y_test, y_prob))
 
     top_positive, top_negative = _extract_feature_importance(
