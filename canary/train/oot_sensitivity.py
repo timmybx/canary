@@ -12,7 +12,7 @@ from __future__ import annotations
 import csv
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from canary.plugin_aliases import canonicalize_plugin_id
 
@@ -99,7 +99,9 @@ def score(rows: list[dict[str, Any]]) -> dict[str, Any]:
         out.update({"roc_auc": None, "average_precision": None, "ap_lift": None})
         return out
     ap = float(average_precision_score(y, p))
-    out["roc_auc"] = round(float(roc_auc_score(y, p)), 6)
+    # scikit-learn 1.10 widened the inferred return type of roc_auc_score
+    # (array API support); binary scoring on list input still returns a float.
+    out["roc_auc"] = round(float(cast(float, roc_auc_score(y, p))), 6)
     out["average_precision"] = round(ap, 6)
     out["ap_lift"] = round(ap / base, 4) if base else None
     # Row-level P@25, the same definition as ``ranking_metrics`` in the runner

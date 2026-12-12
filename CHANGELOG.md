@@ -15,6 +15,9 @@ This project follows a lightweight adaptation of “Keep a Changelog”.
 - **`tools/make_figures.py`: cleaner single-model SHAP figure.** `shap_single.png` no longer prints the repository model identifier in its title, its legend lists only the feature families that have a bar, and a legend entry now explains the faded bars (weak direction, |r| below the threshold recorded in the JSON). The plotted values are unchanged.
 - **`tools/make_figures.py`: `--h1-only` for the H1 forest plot.** `h1_forest.png` can now be drawn with only the three factors H1 names (stale releases, small team, either), dropping the supplementary commit-staleness and off hours rows. This is the form the praxis uses for Figure 4-4. The default six-row figure is unchanged.
 
+### Fixed
+- **Type check under scikit-learn 1.10.** `roc_auc_score` results in `canary/train/baseline.py` and `canary/train/oot_sensitivity.py` are narrowed to `float` with `typing.cast` before conversion. scikit-learn 1.10 widened the function's inferred return type, and Pyright rejected `float(...)` on it (#482). Runtime behavior and recorded results are unchanged.
+
 ## [0.1.22] - 2026-12-02
 
 ### Added
