@@ -62,7 +62,7 @@ The project includes a Docker-based CLI, a publicly deployed web console, collec
 
 - Modeling is frozen at **v0.1.16**: no feature, threshold or hyperparameter of the reported
   configurations has changed since. v0.1.17 recorded the pre-registered out-of-time runs against
-  that frozen code; v0.1.18 through v0.1.22 carry the web console reorganization,
+  that frozen code; v0.1.18 through v0.1.23 carry the web console reorganization,
   figures, sensitivity tooling, uncertainty and calibration reporting, documentation updates,
   dependency bumps and a runtime-image refactor. The recorded results are the ones reported in
   the praxis and archived on Zenodo.
@@ -717,7 +717,8 @@ The `canary score-ml` CLI path loads any trained model from `data/processed/mode
 
 ## 🔬 Research Status
 
-CANARY is being developed as a Doctor of Engineering praxis at The George Washington University.
+CANARY was developed as a Doctor of Engineering praxis at The George Washington University.
+The praxis manuscript is complete and the defense is scheduled for January 2027.
 
 **Read the results as two layers.** A label-leakage audit (August 2026) showed that the
 original chronological-split headline was structurally optimistic for this task: entity-level
@@ -734,9 +735,10 @@ kept as the **historical / diagnostic layer**; the **honest layer** below is the
   (logistic) **pooled ROC-AUC 0.638**, AP lift 2.16×; clocks + install base (XGBoost) 0.632, the
   only configuration ≥ 0.55 in all 13 folds; clocks alone (logistic) 0.627. Advisory recurrence,
   security-keyword activity and Software Heritage visit deltas score at or below chance.
-- **Pre-registered out-of-time evaluation** (`docs/panel_extension_protocol.md`, frozen before
-  any post-2025-06 data was collected; three folds 2025-07 → 2025-12, 127 positives, each
-  configuration run once): champion **0.670** (AP lift 3.8×), clocks + install base 0.628,
+- **Pre-registered out-of-time evaluation** (`docs/panel_extension_protocol.md`, committed on
+  2026-08-30, before the labels for the holdout months were built on 2026-09-02; a retrospective
+  temporal holdout of three folds 2025-07 → 2025-12, 127 positives, each configuration run
+  once): champion **0.670** (AP lift 3.8×), clocks + install base 0.628,
   clocks alone 0.638 — every fold above the pre-specified 0.55 criterion. One encoding defect
   found by the reproduction check is disclosed in the protocol with a pre-declared sensitivity
   run (dev +0.005, out-of-time −0.002).
@@ -759,10 +761,12 @@ kept as the **historical / diagnostic layer**; the **honest layer** below is the
 - The full 64-model suite and its `_embargo` twin are retained so the inflation can be reproduced
   configuration by configuration (`data/processed/results/embargo_suite_comparison.csv`).
 - Case-study validation (23 of 25 top-ranked predictions confirmed) and the 92.4% feature-selection
-  retention (H3) belong to this layer and are reported as such. At the honest layer the compression
-  question is answered without the leaky denominator: the 9-feature clock family alone matches or
-  exceeds the 45-feature all-families model (pooled AP ratio 1.05 logistic, 1.30 XGBoost), so the
-  compact model is the better one. The holdout case study (top-25 per fold against the advisories
+  retention (H3) belong to this layer and are reported as such. H3 is reported as not validated:
+  on the embargoed retrain of the same model the top 15 features kept 87.8% of the full model's
+  average precision, below the 90% criterion, with the full model at chance (ROC-AUC 0.491). The
+  family comparison at the honest layer is related evidence and does not change that verdict:
+  the 9-feature clock family alone matches or exceeds the 45-feature all-families model (pooled
+  AP ratio 1.05 logistic, 1.30 XGBoost). The holdout case study (top-25 per fold against the advisories
   that followed) confirms 5 of 75 slots, consistent with the ~1% base rate and a 4-12% top-25 precision.
 
 ---

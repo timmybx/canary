@@ -993,7 +993,7 @@ EXPLORE_LAYERS: tuple[tuple[str, str, str, str], ...] = (
         "holdout",
         "Layer 4 · Pre-registered out-of-time holdout",
         "out_of_time",
-        "Configurations frozen before the months were collected, run once. "
+        "Configurations frozen before the holdout labels were built, run once. "
         "The official test: nothing here was chosen after seeing the result.",
     ),
     (

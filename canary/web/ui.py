@@ -1233,9 +1233,10 @@ _METRIC_TIPS: dict[str, str] = {
         "numbers are development-era results, not a holdout."
     ),
     "Out-of-time window": (
-        "Every fold's test window lies after the development boundary — months no modelling "
-        "decision ever saw. The configuration was frozen before any of this data was collected "
-        "and run exactly once; the first recorded run is the result, whatever it showed."
+        "Every fold's test window lies after the development boundary, in months whose labels no "
+        "modelling decision ever saw. The configuration was frozen before the labels for these "
+        "months were built and run exactly once; the first recorded run is the result, whatever "
+        "it showed."
     ),
     "Dev + out-of-time window": (
         "One rolling curve that crosses the development boundary, so its pooled number mixes "
@@ -3395,7 +3396,7 @@ def _render_honest_oot_card(runs: list[dict[str, Any]]) -> str:
         "<div class='card' style='margin-bottom:1rem'>"
         "<p class='eyebrow'>Pre-registered out-of-time result</p>"
         "<p style='color:var(--muted);font-size:.92rem;margin:.1rem 0 .6rem'>Configurations frozen "
-        "before any post-boundary data was collected, each run once on months no modelling "
+        "before the holdout labels were built, each run once on months whose labels no modelling "
         f"decision ever saw ({_escape(summary.get('fold_count'))} folds, {_escape(n_rows)} test rows, "
         f"<a href='/?tab=outcomes' style='color:var(--accent)'>{_escape(n_pos)} advisory "
         "outcomes</a>). The first recorded run is the result; the "
@@ -3608,7 +3609,7 @@ def _render_honest_timeline_card(viz: dict[str, Any]) -> str:
         "<p style='color:var(--muted);font-size:.92rem;margin:0 0 .8rem'>Each point is one "
         "two-month test window scored by a model trained only on what was knowable at that "
         "date. The configurations were chosen on the development folds; the criterion was written "
-        "down before the holdout months were collected; the holdout folds were run once. Larger "
+        "down before the holdout labels were built; the holdout folds were run once. Larger "
         "markers are the recorded out-of-time folds. Hover a point for the fold's outcome count.</p>"
         f"{svg}</div>"
     )
@@ -4003,7 +4004,7 @@ def _render_about_tab() -> str:
         "configurations were chosen. On the <strong>Results</strong> and <strong>Explore</strong> "
         "tabs.</li>"
         "<li><strong>Layer 4, pre-registered out-of-time holdout.</strong> Three later forecast "
-        "dates whose months had not been collected when the configurations and the criterion "
+        "dates whose labels had not been built when the configurations and the criterion "
         "were frozen; each run once, the first recorded run is the result. The official test, "
         "on the <strong>Results</strong> and <strong>Explore</strong> tabs.</li>"
         "</ol>"
