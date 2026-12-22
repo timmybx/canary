@@ -3,3 +3,15 @@
 #
 # Use this only for known issues with no available fix yet.
 # Remove entries as soon as an upstream patched release exists.
+
+# 2026-12-21: lightgbm 4.7.0 is affected (GHSA-fhjh-xqqj-cjf5) and is the latest release on
+# PyPI; no fixed version has been published. The flaw needs a crafted LightGBM text model
+# file and SHAP prediction on it, and CANARY only loads model files it trained itself.
+# Remove this exception as soon as a fixed lightgbm release is available.
+CVE-2026-92786
+
+# 2026-12-21: pillow 13.0.0 is affected and is the latest release on PyPI; the fix is
+# slated for 13.1.0, which has not been published. pillow is a development-only dependency
+# (pulled in by matplotlib) and CANARY does not call ImageMath. Remove this exception as
+# soon as pillow 13.1.0 is available.
+CVE-2026-137940

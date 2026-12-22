@@ -7,6 +7,10 @@ This project follows a lightweight adaptation of “Keep a Changelog”.
 
 ## [Unreleased]
 
+### Changed
+- Temporary pip-audit ignore for LightGBM advisory CVE-2026-92786 (GHSA-fhjh-xqqj-cjf5), added 2026-12-21. `lightgbm` 4.7.0 is affected and is the latest release on PyPI, so there is no fixed version to move to yet. The flaw is an out-of-bounds write during SHAP prediction on a crafted text model file; CANARY only loads model files it trained itself. Remove the entry in `.pip-audit-ignore.txt` and raise the `lightgbm` pin when a fixed release is published. No model, label or recorded number changes.
+- Temporary pip-audit ignore for Pillow advisory CVE-2026-137940, added 2026-12-21. `pillow` 13.0.0 is affected and is the latest release on PyPI; the fix is slated for 13.1.0, which has not been published. The flaw is a crash when ImageMath divides on a crafted TIFF. `pillow` is a development-only dependency (pulled in by `matplotlib`) and CANARY does not call ImageMath. Remove the entry in `.pip-audit-ignore.txt` when `pillow` 13.1.0 is available.
+
 ## [0.1.23] - 2026-12-18
 
 ### Added
