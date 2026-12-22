@@ -8,13 +8,13 @@ beautifulsoup4==4.15.0 \
     --hash=sha256:288e3ca7d54b06f2ac191970bc275c1939cb46d450b255bf6718b04aa37ab4f7 \
     --hash=sha256:d6f88de62e1d4e38ecb1077eb9724cd0eff29d2a08ca16a401e9b9e93f117cf9
     # via canary (pyproject.toml)
-boto3==1.45.5 \
-    --hash=sha256:2c409a88c1da3402fbd6d0db87dc4bd77d0815b4ae95f9dc8a79cd7164900b82 \
-    --hash=sha256:f1f254d8a83fcc177244188361172ebfc33a6de4b033523b9a233f8f73a722b8
+boto3==1.45.6 \
+    --hash=sha256:273fbfef97ca968fbe2accbaab1ca59ae5a367083ef3ac6d5bd5721e01e4ca14 \
+    --hash=sha256:c74d218881508c21cd38632e5dad9e916b5c6a85527d210fdf8450cc9e399faf
     # via canary (pyproject.toml)
-botocore==1.45.5 \
-    --hash=sha256:61c8dfd2c779b772305c3abb41f070424215eec602fb6ef2449ae5843982c3e4 \
-    --hash=sha256:7f9ce313e76d13cd78b6f32ad4de12e8e4e9d025f31c29df97dfd12ee688bda9
+botocore==1.45.6 \
+    --hash=sha256:60cb9947081ac55aff1c9a8de6adfb5e54a3684d927719c76ced6a3112d9c846 \
+    --hash=sha256:9f5d6e7e005b4823eecaf7473332bcf6807c7894f76a69d5c022719c21d7718d
     # via
     #   boto3
     #   s3transfer
