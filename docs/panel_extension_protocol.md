@@ -4,6 +4,17 @@
 data was collected. **Signed:** 2026-08-30. **Advisor sign-off:** obtained
 2026-09-06 (Dr. Jim Johnstone, biweekly advising session; see changelog).
 
+> **Correction, 2026-12-30.** The status line above is not accurate as
+> written. When this protocol was committed on 2026-08-30, the development
+> panel already held feature rows for July to December 2025. Those rows had
+> no labels. The labels for the holdout months were built on 2026-09-02,
+> after the commit. The accurate statement is that the protocol was
+> committed before the holdout labels were built, which the praxis
+> (Section 3.10.4) describes as a retrospective temporal holdout. The same
+> correction applies to "before the data exists" in the next paragraph. The
+> original wording is left in place so it can be compared with the commit
+> history. See the changelog entry of the same date.
+
 This document pre-specifies how the CANARY monthly panel will be extended
 with newly available data and how the extended months will be used. Its
 purpose is to make the extension an out-of-time (OOT) validation rather than
@@ -450,3 +461,16 @@ in every combination; the five-family pool at 0.551 under xgboost).
   development 0.638 — under like-for-like exclusion both sit near 0.60, so
   the praxis reports the holdout result as HELD, not improved. Primary
   numbers stand as recorded (§5: first recorded run is the result).
+- 2026-12-30: CORRECTION to the status line and the intro (wording only; no
+  protocol rule, run or recorded number changes). The status line says this
+  protocol was committed "BEFORE any post-June-2025 data was collected", and
+  the intro says "before the data exists". Both overstate what was true on
+  the sign date. The development panel already held feature rows for
+  2025-07 to 2025-12, without labels. What had not been built on 2026-08-30
+  were the labels for those months, which were built on 2026-09-02. The
+  accurate statement is that the protocol was committed before the holdout
+  labels were built, a retrospective temporal holdout as the praxis
+  describes it in Section 3.10.4. The README and the web console were
+  corrected to this wording in v0.1.23 (2026-12-18). The original text above
+  is left unchanged, and a dated correction note now sits under the status
+  line.
