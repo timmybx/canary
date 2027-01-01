@@ -15,7 +15,7 @@ repos:
 
   # Typo detection (crate-ci/typos)
   - repo: https://github.com/crate-ci/typos
-    rev: 530a344fe896d73d3051f14d9985d10463c95fba  # frozen: v1.53.0
+    rev: 83ad6785b516791a8063232fa0d4d45a9a58dabb  # frozen: v1.54.0
     hooks:
       - id: typos
 
